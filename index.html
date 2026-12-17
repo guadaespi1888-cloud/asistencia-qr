@@ -231,7 +231,6 @@ async function api(action,params={}){
 /* ---------- tabs ---------- */
 function show(v){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(v!=='escanear')stopCam()}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{show(t.dataset.v);history.replaceState(null,'','#'+t.dataset.v)});
-if(['planilla','alumnos','ajustes'].includes(location.hash.slice(1)))show(location.hash.slice(1));
 
 /* ---------- datos ---------- */
 const cmp=(a,b)=>a.localeCompare(b,'es',{numeric:true});
@@ -415,6 +414,8 @@ $('lstAlu').onclick=async e=>{
 $('btnPrint').onclick=()=>{if(!delGrado().length){flash('No hay alumnos en este grado',true);return}renderAlumnos();print()};
 $('fCfg').onsubmit=e=>{e.preventDefault();cfg.url=$('cfgUrl').value.trim();cfg.pin=$('cfgPin').value.trim();LS.set('url',cfg.url);LS.set('pin',cfg.pin);cargar().then(()=>{if($('net').textContent.includes('✓')){flash('Conectado a la planilla');show('escanear')}})};
 
+if(['planilla','alumnos','ajustes'].includes(location.hash.slice(1)))show(location.hash.slice(1));
+else if(!cfg.pin)show('ajustes');
 renderAll();cargar();
 if(cola.length)$('cola').textContent=cola.length+' escaneos esperando conexión.';
 }
