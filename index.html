@@ -2,424 +2,233 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1433">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3b4fd8">
 <title>Asistencia con QR</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0b1433;--panel:#131f4a;--line:#24336b;--ink:#eef1ff;--mute:#a9b3dd;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
-h1{font-size:clamp(24px,5vw,36px);font-weight:800}
-h2{font-size:22px;margin-bottom:10px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 14px}
-header{background:var(--blue);padding:14px 0 0}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-#net{font-size:13px;background:rgba(0,0,0,.25);padding:4px 10px;border-radius:20px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:10px 0}
-label{display:grid;gap:3px;font-size:13px}
-select,input,button,textarea{font:inherit;font-size:16px;border-radius:10px}
-select,input,textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:9px 11px;min-height:44px}
-textarea{width:100%;min-height:130px}
-button{min-height:44px;padding:9px 16px;border:0;background:var(--teal);color:#0b1433;font-weight:700;cursor:pointer}
-button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button.del{background:transparent;color:#ff9a87;border:1px solid #5a2a35;padding:4px 10px;min-height:34px;font-size:14px}
-button:disabled{opacity:.5}
-:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-nav{display:flex;gap:2px;overflow-x:auto}
-.tab{background:transparent;color:#dfe4ff;border-radius:10px 10px 0 0;padding:10px 16px;white-space:nowrap}
-.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
-main{padding:16px 0 60px}
-.view{display:none}.view.on{display:block}
-.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
-@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--panel);border-radius:16px;padding:16px}
-.cam{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:4/3}
-.cam video{width:100%;height:100%;object-fit:cover;display:block}
-.cam .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mute)}
-.cam .hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:end;pointer-events:none}
-.cam .count{background:rgba(11,20,51,.85);padding:8px 14px;border-radius:12px;font:800 28px/1 "Red Hat Display",sans-serif}
-.cam .count small{display:block;font:500 12px "Red Hat Text",sans-serif;color:var(--mute)}
-.cam .pop{background:var(--teal);color:#0b1433;padding:8px 12px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;max-width:60%}
-.cam .pop.on{opacity:1}
-.cam svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.ctrls label{flex:1 1 160px}
-input[type=range]{padding:0;min-height:32px;accent-color:var(--teal)}
-.stat{display:flex;gap:22px;margin-bottom:10px}
-.stat b{display:block;font:800 38px/1 "Red Hat Display",sans-serif}
-.p b{color:var(--teal)}.a b{color:var(--red)}
-.meter{height:10px;background:#3a1e2e;border-radius:6px;overflow:hidden;margin-bottom:12px}
-.meter i{display:block;height:100%;background:var(--teal);transition:width .3s}
-ul.list{list-style:none;margin:0;padding:0;display:grid;gap:5px}
-ul.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 11px;border-radius:10px;background:var(--bg)}
-li.pres{border-left:5px solid var(--teal)}li.aus{border-left:5px solid var(--red)}li.pend{border-left:5px solid var(--yel)}
-.chip{font-size:13px;padding:3px 10px;border-radius:20px;font-weight:700;min-height:32px}
-.chip.p{background:var(--teal);color:#0b1433}.chip.a{background:var(--red);color:#fff}.chip.w{background:var(--yel);color:#0b1433}
-.note{color:var(--mute);font-size:14px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
-th:first-child,td:first-child{text-align:start;position:sticky;left:0;background:var(--panel)}
-td.P{color:var(--teal);font-weight:700}td.A{color:var(--red);font-weight:700}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
-.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.qr{background:#fff;color:#0b1433;border-radius:12px;padding:10px;text-align:center;font-size:13px;font-weight:700}
-.qr svg{width:100%;height:auto;display:block}
-.qr small{display:block;font-weight:500;color:#555}
-.flash{position:fixed;left:14px;right:14px;bottom:14px;max-width:520px;margin:0 auto;padding:13px 16px;border-radius:12px;background:var(--teal);color:#0b1433;font-weight:700;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
-.flash.on{opacity:1;transform:none}.flash.err{background:var(--red);color:#fff}
-#printArea{display:none}
-@media print{
-  body{background:#fff;color:#000}
-  header,main,.flash{display:none!important}
-  #printArea{display:grid!important;grid-template-columns:repeat(2,1fr);gap:8mm;padding:6mm}
-  #printArea .qr{border:1px dashed #999;break-inside:avoid;border-radius:0}
-  #printArea .qr svg{width:75mm;height:75mm;margin:0 auto}
-  #printArea .qr div{font-size:15pt}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Asistencia">
+<link rel="stylesheet" href="estilos.css">
 </head>
-<body>
-<header>
-  <div class="wrap">
-    <div class="top"><h1>Asistencia con QR</h1><span id="net">Sin conectar</span></div>
+<body class="sinpin">
+
+<svg hidden>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18v2h2M18.5 18.5H20V20h-1.500z"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="m4 6 1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8"/></symbol>
+  <symbol id="i-alumnos" viewBox="0 0 24 24"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c.4-3.800 3-6 6.500-6s6.100 2.200 6.500 6M16 4.500a3.200 3.200 0 0 1 0 6.200M18 14.500c2 .8 3.200 2.700 3.500 5.500"/></symbol>
+  <symbol id="i-historial" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4M12.500 16V8M17 16v-6"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></symbol>
+  <symbol id="i-camara" viewBox="0 0 24 24"><path d="M3 8h4l1.500-3h7L17 8h4v11H3zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M4 20h16"/></symbol>
+  <symbol id="i-imprimir" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol>
+  <symbol id="i-Presente" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-Tarde" viewBox="0 0 24 24"><path d="M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 7.500V12l3 2"/></symbol>
+  <symbol id="i-Justificado" viewBox="0 0 24 24"><path d="M6 3.500h8l4 4v13H6zM9 12h6M9 16h6"/></symbol>
+  <symbol id="i-Ausente" viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></symbol>
+</svg>
+
+<!-- ============ ACCESO ============ -->
+<div id="acceso">
+  <form id="fCfg" class="card">
+    <img src="iconos/icono-192.png" alt="" width="72" height="72">
+    <h1>Asistencia con QR</h1>
+    <p class="note">Ingresá el PIN de tu escuela para empezar. Se guarda solo en este dispositivo.</p>
+    <label>PIN<input id="cfgPin" type="password" autocomplete="current-password" required></label>
+    <details><summary>Dirección del servicio</summary>
+      <label>Dirección del script (termina en /exec)<input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
+    </details>
+    <p class="error" id="cfgErr" role="alert" hidden></p>
+    <button id="btnEntrar">Entrar</button>
+    <button type="button" class="sec" id="btnVolver" hidden>Volver sin cambiar</button>
+  </form>
+</div>
+
+<!-- ============ APLICACIÓN ============ -->
+<div id="app">
+  <header>
+    <div class="marca"><img src="iconos/icono-192.png" alt="" width="34" height="34"><b>Asistencia con QR</b></div>
     <div class="bar">
       <label>Colegio<select id="selEsc"></select></label>
-      <label>Grado<select id="selGra"></select></label>
+      <label>Curso y división<select id="selGra"></select></label>
       <label>Fecha<input type="date" id="fecha"></label>
     </div>
-    <nav role="tablist">
-      <button class="tab" data-v="escanear" aria-selected="true">Escanear</button>
-      <button class="tab" data-v="planilla" aria-selected="false">Planilla</button>
-      <button class="tab" data-v="alumnos" aria-selected="false">Alumnos y QR</button>
-      <button class="tab" data-v="ajustes" aria-selected="false">Ajustes</button>
-    </nav>
-  </div>
-</header>
+    <button id="net" class="net" title="Sincronizar ahora">Sin conectar</button>
+  </header>
 
-<main class="wrap">
-  <section class="view on" id="v-escanear">
-    <div class="grid2">
-      <div>
-        <div class="cam" id="cam">
-          <video id="video" playsinline muted></video>
-          <svg id="boxes"></svg>
-          <div class="msg" id="camMsg">Tocá "Encender cámara" y apuntá a los QR de los alumnos.<br>Puede leer varios QR a la vez.</div>
-          <div class="hud"><div class="count"><span id="hudN">0</span>/<span id="hudT">0</span><small>presentes</small></div><div class="pop" id="pop"></div></div>
-        </div>
-        <div class="ctrls">
-          <button id="btnCam">Encender cámara</button>
-          <button class="sec" id="btnLuz" hidden>Linterna</button>
-          <label id="zoomBox" hidden>Zoom (para leer de lejos)<input type="range" id="zoom"></label>
-        </div>
-        <form id="fCod" class="row" style="margin-top:10px">
-          <label style="flex:1">Lectora USB o código manual<input id="cod" autocomplete="off" placeholder="Escaneá o escribí el código"></label>
-          <button>Marcar</button>
-        </form>
-      </div>
-      <div class="card">
-        <h2 id="tHoy">Hoy</h2>
-        <div class="stat"><div class="p"><b id="nP">0</b>presentes</div><div class="a"><b id="nA">0</b>ausentes</div></div>
-        <div class="meter"><i id="meter" style="width:0"></i></div>
-        <p class="note">Amarillo = escaneado, guardándose en la planilla. Tocá el estado para corregir.</p>
-        <ul class="list" id="lstHoy"></ul>
-      </div>
-    </div>
-  </section>
+  <nav aria-label="Secciones">
+    <button class="tab" data-v="inicio"><svg><use href="#i-inicio"/></svg><span>Inicio</span></button>
+    <button class="tab" data-v="escanear"><svg><use href="#i-qr"/></svg><span>Escanear</span></button>
+    <button class="tab" data-v="asistencia"><svg><use href="#i-lista"/></svg><span>Asistencia</span></button>
+    <button class="tab" data-v="alumnos"><svg><use href="#i-alumnos"/></svg><span>Alumnos</span></button>
+    <button class="tab" data-v="historial"><svg><use href="#i-historial"/></svg><span>Historial</span></button>
+    <button class="tab" data-v="ajustes"><svg><use href="#i-ajustes"/></svg><span>Ajustes</span></button>
+  </nav>
 
-  <section class="view" id="v-planilla">
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <h2 id="tPla" style="margin:0">Planilla del mes</h2>
-        <div class="row" style="margin:0">
-          <label>Mes<input type="month" id="mes"></label>
-          <button class="sec" id="btnRef">Actualizar</button>
-          <a id="lnkSheet" class="note" target="_blank" rel="noopener">Abrir planilla de Google</a>
-        </div>
-      </div>
-      <p class="note">P = presente, A = ausente. Solo se muestran los días con asistencia tomada.</p>
-      <div class="scroll"><table id="tabla"></table></div>
-    </div>
-  </section>
+  <main>
+    <div id="avisos"></div>
 
-  <section class="view" id="v-alumnos">
-    <div class="grid2">
-      <div class="card">
-        <h2>Cargar alumnos</h2>
-        <form id="fAlu">
-          <div class="row">
-            <label style="flex:1">Colegio<input id="aEsc" list="dlEsc" placeholder="Escuela N° 12" required></label>
-            <label style="flex:1">Grado<input id="aGra" list="dlGra" placeholder="3° A" required></label>
+    <section class="view" id="v-inicio">
+      <div id="ini"></div>
+    </section>
+
+    <section class="view" id="v-escanear">
+      <div class="grid2">
+        <div>
+          <div class="cam" id="cam">
+            <video id="video" playsinline muted></video>
+            <svg id="boxes"></svg>
+            <div class="msg" id="camMsg">Tocá "Encender cámara" y apuntá a los QR de los alumnos.<br>Puede leer varios QR a la vez.</div>
+            <div class="hud"><div class="count"><span id="hudN">0</span>/<span id="hudT">0</span><small>presentes</small></div></div>
           </div>
-          <datalist id="dlEsc"></datalist><datalist id="dlGra"></datalist>
-          <label>Alumnos, uno por línea<textarea id="nombres" placeholder="Pérez, Juana&#10;Gómez, Tomás" required></textarea></label>
-          <div class="row" style="margin-top:10px"><button id="btnAdd">Agregar alumnos</button></div>
-        </form>
-        <p class="note">También podés cargarlos directo en la pestaña "Alumnos" de la planilla (Colegio, Grado, Alumno); el ID se genera solo.</p>
-        <h3 style="margin:14px 0 8px">Alumnos del grado</h3>
-        <ul class="list" id="lstAlu"></ul>
-      </div>
-      <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">Códigos QR</h2>
-          <button id="btnPrint">Imprimir QR del grado</button>
+          <div id="ultimo" class="ultimo" role="status" aria-live="polite"></div>
+          <div class="ctrls">
+            <button id="btnCam" class="grande"><svg><use href="#i-camara"/></svg><span>Encender cámara</span></button>
+            <button class="sec" id="btnLuz" hidden>Linterna</button>
+            <label id="zoomBox" hidden>Zoom (para leer de lejos)<input type="range" id="zoom"></label>
+          </div>
+          <div class="ctrls">
+            <div class="seg" id="modo" role="group" aria-label="Registrar los escaneos como">
+              <button type="button" data-modo="auto">Según la hora</button>
+              <button type="button" data-modo="Presente">Presente</button>
+              <button type="button" data-modo="Tarde">Tarde</button>
+            </div>
+            <span class="note" id="modoTxt"></span>
+          </div>
+          <form id="fCod" class="row">
+            <label class="crece">Lectora USB o código manual<input id="cod" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escaneá o escribí el código"></label>
+            <button>Marcar</button>
+          </form>
         </div>
-        <p class="note">Se imprimen de 7,5 cm, dos por fila. Cuanto más grandes, desde más lejos se leen.</p>
-        <div class="qrs" id="qrs"></div>
+        <div>
+          <div class="card">
+            <h2>Últimos escaneos</h2>
+            <ul class="list" id="lstUlt"></ul>
+            <div class="row"><button class="sec" data-ir="asistencia">Ver la lista del curso</button></div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="view" id="v-ajustes">
-    <div class="card" style="max-width:640px">
-      <h2>Conexión con la planilla</h2>
-      <form id="fCfg">
-        <label>Dirección del script (termina en /exec)<input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
-        <label style="margin-top:10px">PIN<input id="cfgPin" type="password" inputmode="numeric" autocomplete="off"></label>
-        <div class="row" style="margin-top:12px"><button>Guardar y conectar</button></div>
-      </form>
-      <p class="note">El PIN se guarda solo en este dispositivo. Sin el PIN nadie puede leer ni marcar asistencia.</p>
-      <p class="note" id="cola"></p>
-    </div>
-  </section>
-</main>
+    <section class="view" id="v-asistencia">
+      <div class="card">
+        <div class="cab"><div><h2 id="tHoy"></h2><p class="note" id="sHoy"></p></div><div class="row" id="accHoy"></div></div>
+        <div class="resumen" id="resHoy"></div>
+        <label class="buscar">Buscar en el curso<input id="buscaHoy" type="search" placeholder="Nombre o apellido"></label>
+        <table class="asis"><thead><tr><th>Nombre y apellido</th><th>Estado</th><th>Ingreso</th><th>Observaciones</th></tr></thead><tbody id="tbHoy"></tbody></table>
+      </div>
+    </section>
+
+    <section class="view" id="v-alumnos">
+      <div class="grid2">
+        <div>
+          <div class="card">
+            <div class="cab"><h2>Alumnos</h2><div class="row"><button class="sec" id="btnPrint"><svg><use href="#i-imprimir"/></svg>Imprimir QR del curso</button><button class="sec" id="btnZip"><svg><use href="#i-bajar"/></svg>Descargar QR del curso</button></div></div>
+            <label class="buscar">Buscar en todos los cursos<input id="buscaAlu" type="search" placeholder="Nombre o apellido"></label>
+            <p class="note" id="sAlu"></p>
+            <ul class="list" id="lstAlu"></ul>
+          </div>
+        </div>
+        <div>
+          <div class="card admin">
+            <h2>Agregar alumnos</h2>
+            <form id="fAlu">
+              <label>Curso<select id="aCurso" required></select></label>
+              <label>Alumnos, uno por línea<textarea id="nombres" placeholder="Pérez, Juana&#10;Gómez, Tomás" required></textarea></label>
+              <button id="btnAdd">Agregar alumnos</button>
+            </form>
+            <p class="note">Escribí "Apellido, Nombre". Cada alumno recibe un código único, así que dos alumnos con el mismo nombre no se confunden.</p>
+          </div>
+          <div class="card admin">
+            <h2>Cursos y divisiones</h2>
+            <ul class="list" id="lstCur"></ul>
+            <form id="fCur">
+              <label>Colegio<input id="cEsc" list="dlEsc" maxlength="80" placeholder="Escuela N° 12" required></label><datalist id="dlEsc"></datalist>
+              <div class="row"><label class="crece">Curso<input id="cCur" maxlength="20" placeholder="3°" required></label><label class="crece">División<input id="cDiv" maxlength="9" placeholder="A"></label></div>
+              <button class="sec">Crear curso</button>
+            </form>
+          </div>
+          <div class="card admin" id="cBajas" hidden>
+            <h2>Alumnos quitados</h2>
+            <p class="note">Su historial se conserva. Podés volver a incorporarlos.</p>
+            <ul class="list" id="lstBajas"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-historial">
+      <div class="seg subtabs" id="subHist" role="group" aria-label="Tipo de consulta">
+        <button data-h="stats">Estadísticas</button>
+        <button data-h="fecha">Por fecha</button>
+        <button data-h="planilla">Planilla del mes</button>
+        <button data-h="alumno">Por alumno</button>
+      </div>
+      <div class="row filtros">
+        <label data-f="stats planilla">Mes<input type="month" id="mes"></label>
+        <label data-f="fecha">Fecha<input type="date" id="hFecha"></label>
+        <label data-f="alumno" class="crece">Alumno<select id="hAlu"></select></label>
+        <label data-f="alumno">Año<select id="hAnio"></select></label>
+        <a id="lnkSheet" class="note" target="_blank" rel="noopener">Abrir planilla de Google</a>
+      </div>
+      <div id="hist"></div>
+    </section>
+
+    <section class="view" id="v-ajustes">
+      <div class="grid2">
+        <div>
+          <div class="card">
+            <h2>Toma de asistencia</h2>
+            <label>Pasar a "Tarde" a partir de las<input type="time" id="hTarde"></label>
+            <p class="note" id="tardeTxt"></p>
+            <label class="check"><input type="checkbox" id="sonido"> Emitir sonido al registrar</label>
+          </div>
+          <div class="card" id="cInst">
+            <h2>Instalar en este dispositivo</h2>
+            <p class="note" id="instTxt"></p>
+            <button id="btnInst" hidden>Instalar la aplicación</button>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h2>Conexión y datos</h2>
+            <dl id="estado"></dl>
+            <div class="row"><button class="sec" id="btnSync">Sincronizar ahora</button><button class="sec" id="btnCfg">Cambiar PIN o conexión</button></div>
+          </div>
+          <div class="card">
+            <h2>Copia de seguridad</h2>
+            <p class="note">La copia incluye alumnos, cursos y toda la asistencia. Contiene datos personales: guardala en un lugar privado, nunca en GitHub.</p>
+            <div class="row"><button class="sec" id="btnBak"><svg><use href="#i-bajar"/></svg>Descargar copia</button>
+            <button class="sec admin" id="btnRest">Recuperar desde una copia</button></div>
+            <input type="file" id="archRest" accept=".json,application/json" hidden>
+            <p class="note" id="bakTxt"></p>
+          </div>
+          <div class="card">
+            <h2>Cerrar sesión</h2>
+            <p class="note">Borra el PIN y los datos de alumnos guardados en este dispositivo. Usalo en equipos compartidos. La planilla no se modifica.</p>
+            <button class="peligro" id="btnSalir">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
 <div id="printArea"></div>
-<div class="flash" id="flash"></div>
+<dialog id="dlg"></dialog>
+<div class="flash" id="flash" role="status"></div>
+<div id="tip" role="tooltip" hidden></div>
 <canvas id="cv" hidden></canvas>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script>
-{
-/* ======= Configuración por defecto (se completa al publicar) ======= */
-const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxW-WS7-LS1I1VXHfgzNT-RVkKdYZH5CzZ6MFM-xpKfPppALsGXXyOIyizdPBTkETDXlw/exec';
-const SHEET_URL = 'https://docs.google.com/spreadsheets/d/14IF8p7FD8cjV7iMemjL0zQr7b9tYatDNXD5m2gdoa1E/edit';
-/* ================================================================== */
-const $=i=>document.getElementById(i);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad=n=>String(n).padStart(2,'0');
-const hoyStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const ahora=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
-const PFX='ASIS:';
-const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('aq-'+k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('aq-'+k,JSON.stringify(v))}catch(e){}}};
-
-const cfg={url:LS.get('url',DEFAULT_URL)||DEFAULT_URL,pin:LS.get('pin','')};
-const ui={esc:LS.get('esc',''),gra:LS.get('gra',''),fecha:hoyStr(),mes:hoyStr().slice(0,7)};
-let alumnos=LS.get('alumnos',[]);           // [{id,colegio,grado,nombre}]
-let regs={};                                 // fecha -> {id:hora}
-let cola=LS.get('cola',[]);                  // [{id,fecha}] pendientes de enviar
-$('fecha').value=ui.fecha;$('mes').value=ui.mes;
-$('cfgUrl').value=cfg.url;$('cfgPin').value=cfg.pin;
-$('lnkSheet').href=SHEET_URL;
-
-let ft;function flash(m,err){const f=$('flash');f.textContent=m;f.className='flash on'+(err?' err':'');clearTimeout(ft);ft=setTimeout(()=>f.className='flash',2800)}
-function net(t){$('net').textContent=t}
-
-/* ---------- API ---------- */
-async function api(action,params={}){
-  if(!cfg.url||!cfg.pin)throw new Error('Falta configurar la conexión en Ajustes');
-  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,pin:cfg.pin,...params})});
-  const j=await r.json();
-  if(!j.ok)throw new Error(j.error||'Error');
-  return j.data;
-}
-
-/* ---------- tabs ---------- */
-function show(v){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(v!=='escanear')stopCam()}
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{show(t.dataset.v);history.replaceState(null,'','#'+t.dataset.v)});
-
-/* ---------- datos ---------- */
-const cmp=(a,b)=>a.localeCompare(b,'es',{numeric:true});
-const colegios=()=>[...new Set(alumnos.map(a=>a.colegio))].sort(cmp);
-const grados=e=>[...new Set(alumnos.filter(a=>a.colegio===e).map(a=>a.grado))].sort(cmp);
-const delGrado=()=>alumnos.filter(a=>a.colegio===ui.esc&&a.grado===ui.gra).sort((a,b)=>cmp(a.nombre,b.nombre));
-const pres=(f)=>regs[f]||(regs[f]={});
-const pendiente=(id,f)=>cola.some(c=>c.id===id&&c.fecha===f);
-
-function renderSelects(){
-  const cs=colegios();if(!cs.includes(ui.esc))ui.esc=cs[0]||'';
-  $('selEsc').innerHTML=cs.length?cs.map(c=>`<option>${esc(c)}</option>`).join(''):'<option value="">Sin colegios</option>';
-  $('selEsc').value=ui.esc;
-  const gs=grados(ui.esc);if(!gs.includes(ui.gra))ui.gra=gs[0]||'';
-  $('selGra').innerHTML=gs.length?gs.map(g=>`<option>${esc(g)}</option>`).join(''):'<option value="">Sin grados</option>';
-  $('selGra').value=ui.gra;
-  $('dlEsc').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('');
-  $('dlGra').innerHTML=grados(ui.esc).map(g=>`<option value="${esc(g)}">`).join('');
-  if(!$('aEsc').value)$('aEsc').value=ui.esc;
-  LS.set('esc',ui.esc);LS.set('gra',ui.gra);
-}
-function renderHoy(){
-  const al=delGrado(),p=pres(ui.fecha);
-  const est=a=>p[a.id]?'p':pendiente(a.id,ui.fecha)?'w':'a';
-  const n=al.filter(a=>est(a)!=='a').length;
-  $('tHoy').textContent=(ui.gra?ui.gra+' — ':'')+new Date(ui.fecha+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
-  $('nP').textContent=n;$('nA').textContent=al.length-n;$('hudN').textContent=n;$('hudT').textContent=al.length;
-  $('meter').style.width=(al.length?n/al.length*100:0)+'%';
-  $('lstHoy').innerHTML=al.length?al.map(a=>{const e=est(a);return `<li class="${e==='p'?'pres':e==='w'?'pend':'aus'}"><span>${esc(a.nombre)} <span class="note">${esc(p[a.id]||'')}</span></span><button class="chip ${e}" data-tog="${esc(a.id)}">${e==='p'?'Presente':e==='w'?'Guardando':'Ausente'}</button></li>`}).join('')
-    :`<li class="note">${cfg.pin?'No hay alumnos en este grado. Cargalos en "Alumnos y QR".':'Primero configurá la conexión en Ajustes.'}</li>`;
-}
-function renderAlumnos(){
-  const al=delGrado();
-  $('lstAlu').innerHTML=al.length?al.map(a=>`<li><span>${esc(a.nombre)}</span><button class="del" data-del="${esc(a.id)}">Quitar</button></li>`).join(''):'<li class="note">Sin alumnos.</li>';
-  const card=a=>`<div class="qr">${qrSvg(PFX+a.id)}<div>${esc(a.nombre)}</div><small>${esc(a.grado)} · ${esc(a.colegio)}</small></div>`;
-  $('qrs').innerHTML=al.map(card).join('');
-  $('printArea').innerHTML=al.map(card).join('');
-}
-let mesRegs=null;
-function renderPlanilla(){
-  const al=delGrado();$('tPla').textContent='Planilla '+(ui.gra?ui.gra+' · '+ui.esc:'');
-  if(!mesRegs){$('tabla').innerHTML='<tr><td class="note">Tocá "Actualizar" para traer la planilla.</td></tr>';return}
-  const ids=new Set(al.map(a=>a.id));
-  const dias=[...new Set(mesRegs.filter(r=>ids.has(r.id)).map(r=>r.fecha))].sort();
-  if(!al.length||!dias.length){$('tabla').innerHTML='<tr><td class="note">Sin asistencia tomada este mes en este grado.</td></tr>';return}
-  const set=new Set(mesRegs.map(r=>r.fecha+'|'+r.id));
-  $('tabla').innerHTML='<tr><th>Alumno</th>'+dias.map(f=>`<th>${+f.slice(8)}</th>`).join('')+'<th>Pres.</th><th>Aus.</th><th>%</th></tr>'+
-    al.map(a=>{const c=dias.map(f=>set.has(f+'|'+a.id)?'P':'A'),np=c.filter(x=>x==='P').length;
-      return `<tr><td>${esc(a.nombre)}</td>${c.map(x=>`<td class="${x}">${x}</td>`).join('')}<td>${np}</td><td>${dias.length-np}</td><td>${Math.round(np/dias.length*100)}%</td></tr>`}).join('');
-}
-function renderAll(){renderSelects();renderHoy();renderAlumnos();renderPlanilla()}
-function qrSvg(t){if(typeof qrcode!=='function')return'';const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
-
-/* ---------- sincronización ---------- */
-async function cargar(){
-  if(!cfg.url||!cfg.pin){net('Sin configurar');renderAll();return}
-  net('Conectando…');
-  try{
-    alumnos=await api('alumnos');LS.set('alumnos',alumnos);
-    const r=await api('registros',{mes:ui.fecha.slice(0,7)});
-    regs={};r.forEach(x=>pres(x.fecha)[x.id]=x.hora);
-    if(ui.mes===ui.fecha.slice(0,7))mesRegs=r;
-    net('Conectado ✓');
-  }catch(e){net('Sin conexión');flash(e.message,true)}
-  renderAll();enviar();
-}
-let enviando=false;
-async function enviar(){
-  if(enviando||!cola.length||!cfg.pin)return;
-  enviando=true;
-  try{
-    const porFecha={};cola.forEach(c=>(porFecha[c.fecha]=porFecha[c.fecha]||[]).push(c.id));
-    for(const [fecha,ids] of Object.entries(porFecha)){
-      const r=await api('marcar',{fecha,ids:[...new Set(ids)]});
-      r.nuevos.forEach(id=>pres(fecha)[id]=r.hora);
-      r.repetidos.forEach(id=>pres(fecha)[id]=pres(fecha)[id]||'✓');
-      cola=cola.filter(c=>!(c.fecha===fecha&&ids.includes(c.id)));
-      if(r.desconocidos.length)flash(r.desconocidos.length+' QR no están en la planilla',true);
-    }
-    net('Conectado ✓');
-  }catch(e){net('Sin conexión · '+cola.length+' pendientes')}
-  finally{enviando=false;LS.set('cola',cola);$('cola').textContent=cola.length?cola.length+' escaneos esperando conexión.':'';renderHoy()}
-}
-setInterval(enviar,4000);
-addEventListener('online',enviar);
-
-/* ---------- marcar ---------- */
-const recientes=new Map();
-let popT;
-function beep(){try{const c=beep.c||(beep.c=new AudioContext()),o=c.createOscillator(),g=c.createGain();o.frequency.value=1200;g.gain.value=.08;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.09)}catch(e){}navigator.vibrate?.(60)}
-function marcarCodigo(raw,silencioso){
-  const code=String(raw||'').trim();const id=code.startsWith(PFX)?code.slice(PFX.length):code;
-  const t=Date.now();if(recientes.has(id)&&t-recientes.get(id)<4000)return;recientes.set(id,t);
-  const a=alumnos.find(x=>x.id===id);
-  if(!a){if(!silencioso)flash('QR desconocido',true);return}
-  if(pres(ui.fecha)[id]||pendiente(id,ui.fecha))return;
-  cola.push({id,fecha:ui.fecha});LS.set('cola',cola);
-  beep();
-  const pop=$('pop');pop.textContent='✓ '+a.nombre+(a.grado!==ui.gra?' ('+a.grado+')':'');pop.classList.add('on');clearTimeout(popT);popT=setTimeout(()=>pop.classList.remove('on'),1500);
-  renderHoy();enviar();
-}
-$('fCod').onsubmit=e=>{e.preventDefault();const v=$('cod').value;$('cod').value='';if(v.trim())marcarCodigo(v);$('cod').focus()};
-$('lstHoy').onclick=async e=>{
-  const b=e.target.closest('[data-tog]');if(!b)return;const id=b.dataset.tog;
-  if(pres(ui.fecha)[id]){try{await api('desmarcar',{id,fecha:ui.fecha});delete pres(ui.fecha)[id];renderHoy()}catch(err){flash(err.message,true)}}
-  else{recientes.delete(id);marcarCodigo(PFX+id)}
-};
-
-/* ---------- cámara en vivo ---------- */
-let stream=null,track=null,running=false,det=null;
-const video=$('video'),cv=$('cv'),cx=cv.getContext('2d',{willReadFrequently:true});
-if('BarcodeDetector' in window){BarcodeDetector.getSupportedFormats?.().then(f=>{if(f.includes('qr_code'))det=new BarcodeDetector({formats:['qr_code']})}).catch(()=>{})}
-async function startCam(){
-  if(!alumnos.length){flash('Primero cargá alumnos o configurá la conexión',true)}
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-  }catch(e){flash('No se pudo abrir la cámara: dale permiso en el navegador',true);return}
-  video.srcObject=stream;await video.play();
-  track=stream.getVideoTracks()[0];
-  const cap=track.getCapabilities?.()||{};
-  if(cap.zoom){const z=$('zoom');z.min=cap.zoom.min;z.max=cap.zoom.max;z.step=cap.zoom.step||.1;z.value=track.getSettings().zoom||cap.zoom.min;$('zoomBox').hidden=false}
-  if(cap.torch)$('btnLuz').hidden=false;
-  $('camMsg').hidden=true;$('btnCam').textContent='Apagar cámara';running=true;loop();
-}
-function stopCam(){running=false;stream?.getTracks().forEach(t=>t.stop());stream=null;$('camMsg').hidden=false;$('btnCam').textContent='Encender cámara';$('zoomBox').hidden=true;$('btnLuz').hidden=true;$('boxes').innerHTML=''}
-$('btnCam').onclick=()=>running?stopCam():startCam();
-$('zoom').oninput=e=>track?.applyConstraints({advanced:[{zoom:+e.target.value}]}).catch(()=>{});
-let luz=false;$('btnLuz').onclick=()=>{luz=!luz;track?.applyConstraints({advanced:[{torch:luz}]}).catch(()=>{})};
-
-let tile=0;
-async function detectar(){
-  const W=video.videoWidth,H=video.videoHeight;if(!W)return[];
-  if(det){try{return(await det.detect(video)).map(r=>({v:r.rawValue,pts:r.cornerPoints}))}catch(e){}}
-  if(typeof jsQR!=='function')return[];
-  // jsQR lee un código por imagen: alterno entre el cuadro entero y recortes para encontrar varios
-  const s=Math.min(1,1280/Math.max(W,H));const w=Math.round(W*s),h=Math.round(H*s);
-  cv.width=w;cv.height=h;cx.drawImage(video,0,0,w,h);
-  const zonas=[[0,0,w,h],[0,0,w*.6,h*.6],[w*.4,0,w*.6,h*.6],[0,h*.4,w*.6,h*.6],[w*.4,h*.4,w*.6,h*.6],[w*.2,h*.2,w*.6,h*.6]];
-  const out=[];
-  for(const k of [0,1+(tile++%5)]){
-    const [x,y,zw,zh]=zonas[k].map(Math.round);
-    const r=jsQR(cx.getImageData(x,y,zw,zh).data,zw,zh,{inversionAttempts:'dontInvert'});
-    if(r)out.push({v:r.data,pts:[r.location.topLeftCorner,r.location.topRightCorner,r.location.bottomRightCorner,r.location.bottomLeftCorner].map(p=>({x:(p.x+x)/s,y:(p.y+y)/s}))});
-  }
-  return out;
-}
-function dibujar(res){
-  const svg=$('boxes');const W=video.videoWidth,H=video.videoHeight;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','xMidYMid slice');
-  svg.innerHTML=res.map(r=>{const id=r.v.startsWith(PFX)?r.v.slice(PFX.length):r.v;const ok=alumnos.some(a=>a.id===id);
-    return `<polygon points="${r.pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${ok?'#4fc1c6':'#e8452c'}" stroke-width="${Math.max(4,W/200)}"/>`}).join('');
-}
-async function loop(){
-  while(running){
-    const t0=performance.now();
-    try{const res=await detectar();dibujar(res);res.forEach(r=>marcarCodigo(r.v,true))}catch(e){}
-    await new Promise(r=>setTimeout(r,Math.max(60,150-(performance.now()-t0))));
-  }
-}
-
-/* ---------- formularios ---------- */
-$('selEsc').onchange=e=>{ui.esc=e.target.value;ui.gra='';$('aEsc').value=ui.esc;renderAll()};
-$('selGra').onchange=e=>{ui.gra=e.target.value;$('aGra').value=ui.gra;renderAll()};
-$('fecha').onchange=async e=>{ui.fecha=e.target.value||hoyStr();if(!regs[ui.fecha]){try{const r=await api('registros',{mes:ui.fecha.slice(0,7)});r.forEach(x=>pres(x.fecha)[x.id]=x.hora)}catch(err){}}renderHoy()};
-$('mes').onchange=e=>{ui.mes=e.target.value||hoyStr().slice(0,7);mesRegs=null;cargarMes()};
-async function cargarMes(){try{$('btnRef').disabled=true;mesRegs=await api('registros',{mes:ui.mes});renderPlanilla()}catch(e){flash(e.message,true)}finally{$('btnRef').disabled=false}}
-$('btnRef').onclick=async()=>{await enviar();cargarMes()};
-$('fAlu').onsubmit=async e=>{
-  e.preventDefault();const nombres=$('nombres').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  const colegio=$('aEsc').value.trim(),grado=$('aGra').value.trim();if(!nombres.length)return;
-  $('btnAdd').disabled=true;
-  try{const nuevos=await api('agregar',{colegio,grado,nombres});alumnos=alumnos.concat(nuevos);LS.set('alumnos',alumnos);ui.esc=colegio;ui.gra=grado;$('nombres').value='';renderAll();flash(nuevos.length+' alumnos agregados')}
-  catch(err){flash(err.message,true)}finally{$('btnAdd').disabled=false}
-};
-let armado=null;
-$('lstAlu').onclick=async e=>{
-  const b=e.target.closest('[data-del]');if(!b)return;
-  if(armado!==b){armado=b;b.textContent='¿Seguro?';setTimeout(()=>{if(armado===b){b.textContent='Quitar';armado=null}},3000);return}
-  armado=null;b.disabled=true;
-  try{await api('borrarAlumno',{id:b.dataset.del});alumnos=alumnos.filter(a=>a.id!==b.dataset.del);LS.set('alumnos',alumnos);renderAll()}catch(err){flash(err.message,true);b.disabled=false}
-};
-$('btnPrint').onclick=()=>{if(!delGrado().length){flash('No hay alumnos en este grado',true);return}renderAlumnos();print()};
-$('fCfg').onsubmit=e=>{e.preventDefault();cfg.url=$('cfgUrl').value.trim();cfg.pin=$('cfgPin').value.trim();LS.set('url',cfg.url);LS.set('pin',cfg.pin);cargar().then(()=>{if($('net').textContent.includes('✓')){flash('Conectado a la planilla');show('escanear')}})};
-
-if(['planilla','alumnos','ajustes'].includes(location.hash.slice(1)))show(location.hash.slice(1));
-else if(!cfg.pin)show('ajustes');
-renderAll();cargar();
-if(cola.length)$('cola').textContent=cola.length+' escaneos esperando conexión.';
-}
-</script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="informes.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
