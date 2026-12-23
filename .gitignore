@@ -1,0 +1,6 @@
+# Nunca subir copias de seguridad ni informes con datos de alumnos
+copia-asistencia*
+*.xlsx
+*.csv
+*.pdf
+node_modules/
