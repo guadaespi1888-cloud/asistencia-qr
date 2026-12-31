@@ -62,7 +62,7 @@ function xlsx(i){
 }
 
 /* ---- PDF (la biblioteca se carga recién cuando se usa) ---- */
-const script=src=>new Promise((ok,mal)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();mal(new Error('No se pudo cargar el generador de PDF. Probá con conexión.'))};document.head.append(s)});
+const script=src=>new Promise((ok,mal)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();mal(new Error('No se pudo cargar un componente. Probá con conexión.'))};document.head.append(s)});
 async function pdf(i){
   if(!window.jspdf)await script('lib/jspdf.umd.min.js');
   if(!window.jspdf.jsPDF.API.autoTable)await script('lib/jspdf.plugin.autotable.min.js');
@@ -72,11 +72,11 @@ async function pdf(i){
   i.datos.forEach(([k,v])=>{d.setFont('helvetica','bold').text(k+':',14,y);d.setFont('helvetica','normal').text(String(v),52,y);y+=5.5});
   d.autoTable({startY:y+2,head:[i.cols],body:i.filas.map(f=>f.map(num)),theme:'grid',
     styles:{font:'helvetica',fontSize:i.cols.length>12?7:9.5,cellPadding:i.cols.length>12?1.2:2,lineColor:[214,219,234]},headStyles:{fillColor:[59,79,216]},columnStyles:{0:{cellWidth:i.cols.length>12?45:'auto'}},
-    didParseCell:c=>{if(c.section!=='body'||!c.column.index)return;const t=c.cell.raw,k={Ausente:[150,35,28],A:[150,35,28],Tarde:[110,78,0],T:[110,78,0],Justificado:[44,63,158],J:[44,63,158]}[t];if(k){c.cell.styles.textColor=k;c.cell.styles.fontStyle='bold'}}});
+    didParseCell:c=>{if(i.sinColor||c.section!=='body'||!c.column.index)return;const t=c.cell.raw,k={Ausente:[150,35,28],A:[150,35,28],Tarde:[110,78,0],T:[110,78,0],Justificado:[44,63,158],J:[44,63,158]}[t];if(k){c.cell.styles.textColor=k;c.cell.styles.fontStyle='bold'}}});
   if(i.pie){let f=d.lastAutoTable.finalY+8;const l=d.setFontSize(9).setFont('helvetica','normal').splitTextToSize(i.pie,d.internal.pageSize.getWidth()-28);if(f+l.length*4.500>d.internal.pageSize.getHeight()-14){d.addPage();f=18}d.text(l,14,f)}
   const n=d.getNumberOfPages();for(let p=1;p<=n;p++){d.setPage(p).setFontSize(8).text(`Página ${p} de ${n}`,14,d.internal.pageSize.getHeight()-8)}
   bajar(d.output('blob'),limpio(i.archivo)+'.pdf');
 }
-return{csv,xlsx,pdf,zip,bajar,limpio};
+return{csv,xlsx,pdf,zip,bajar,limpio,script};
 })();
 if(typeof module!=='undefined')module.exports=Informes;

@@ -131,6 +131,21 @@ main{grid-area:main;padding:20px 24px 60px;max-width:1240px;width:100%}
 .ultimo.nuevo{animation:nuevo .35s}
 @keyframes nuevo{from{transform:scale(.96);opacity:.5}}
 
+body:not(.quiz) .solo-quiz,.quiz .solo-asis,.quiz #ultimo{display:none}
+
+/* ---- cuestionario ---- */
+.barras{display:grid;gap:8px;margin:14px 0}
+.barras div{display:grid;grid-template-columns:52px 1fr 34px;align-items:center;gap:10px;font-weight:600}
+.barras i{display:block;height:20px;border-radius:0 4px 4px 0;background:#9aa6e8;min-width:2px}
+.barras .bien i{background:var(--p)}
+.barras span:last-child{text-align:end}
+.letras{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.letras button{background:#fff;color:var(--ink);border-color:#c3cae0;padding:4px}
+.letras button[aria-pressed=true]{background:var(--p-bg);color:var(--p-ink);border-color:var(--p-ink)}
+#quiz .nav{justify-content:space-between;align-items:center;margin-bottom:12px}
+#quiz li select{width:76px;min-height:42px;padding:4px 8px}
+.qr .marco{max-width:320px}
+
 /* ---- listas y tablas ---- */
 ul.list{list-style:none;margin:0 0 12px;padding:0}
 ul.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -206,9 +221,15 @@ dialog form>.row{justify-content:flex-end}
 @media print{
   body{background:#fff}
   #app,#acceso,.flash,dialog,#tip{display:none!important}
-  #printArea{display:grid!important;grid-template-columns:repeat(2,1fr);gap:8mm;padding:6mm}
-  #printArea .qr{border:1px dashed #999;break-inside:avoid}
-  #printArea .qr svg{width:75mm;height:75mm;max-width:none}
+  #printArea{display:grid!important;grid-template-columns:repeat(2,97mm);gap:5mm 4mm;justify-content:center}
+  @page{margin:5mm}
+  #printArea .qr{border:1px dashed #999;break-inside:avoid;padding:0 0 3mm;border-radius:0}
+  #printArea .qr svg{width:96mm;height:96mm;max-width:none}
+  #printArea.grandes{display:block!important}
+  #printArea.grandes .qr{border:0;break-after:page}
+  #printArea.grandes .qr:last-child{break-after:auto}
+  #printArea.grandes .qr svg{width:198mm;height:198mm}
+  #printArea.grandes .qr div{font-size:26pt}
   #printArea .qr div{font-size:15pt}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

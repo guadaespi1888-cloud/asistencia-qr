@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#3b4fd8">
@@ -79,21 +79,25 @@
     </section>
 
     <section class="view" id="v-escanear">
+      <div class="seg subtabs" id="tareas" role="group" aria-label="Qué querés escanear">
+        <button data-tarea="asistencia">Asistencia</button>
+        <button data-tarea="quiz">Cuestionario</button>
+      </div>
       <div class="grid2">
         <div>
           <div class="cam" id="cam">
             <video id="video" playsinline muted></video>
             <svg id="boxes"></svg>
             <div class="msg" id="camMsg">Tocá "Encender cámara" y apuntá a los QR de los alumnos.<br>Puede leer varios QR a la vez.</div>
-            <div class="hud"><div class="count"><span id="hudN">0</span>/<span id="hudT">0</span><small>presentes</small></div></div>
+            <div class="hud"><div class="count"><span id="hudN">0</span>/<span id="hudT">0</span><small id="hudQ">presentes</small></div></div>
           </div>
-          <div id="ultimo" class="ultimo" role="status" aria-live="polite"></div>
+          <div id="ultimo" class="ultimo solo-asis" role="status" aria-live="polite"></div>
           <div class="ctrls">
             <button id="btnCam" class="grande"><svg><use href="#i-camara"/></svg><span>Encender cámara</span></button>
             <button class="sec" id="btnLuz" hidden>Linterna</button>
             <label id="zoomBox" hidden>Zoom (para leer de lejos)<input type="range" id="zoom"></label>
           </div>
-          <div class="ctrls">
+          <div class="ctrls solo-asis">
             <div class="seg" id="modo" role="group" aria-label="Registrar los escaneos como">
               <button type="button" data-modo="auto">Según la hora</button>
               <button type="button" data-modo="Presente">Presente</button>
@@ -101,12 +105,13 @@
             </div>
             <span class="note" id="modoTxt"></span>
           </div>
-          <form id="fCod" class="row">
+          <form id="fCod" class="row solo-asis">
             <label class="crece">Lectora USB o código manual<input id="cod" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escaneá o escribí el código"></label>
             <button>Marcar</button>
           </form>
         </div>
-        <div>
+        <div class="solo-quiz" id="quiz"></div>
+        <div class="solo-asis">
           <div class="card">
             <h2>Últimos escaneos</h2>
             <ul class="list" id="lstUlt"></ul>
@@ -129,7 +134,8 @@
       <div class="grid2">
         <div>
           <div class="card">
-            <div class="cab"><h2>Alumnos</h2><div class="row"><button class="sec" id="btnPrint"><svg><use href="#i-imprimir"/></svg>Imprimir QR del curso</button><button class="sec" id="btnZip"><svg><use href="#i-bajar"/></svg>Descargar QR del curso</button></div></div>
+            <div class="cab"><h2>Alumnos</h2><div class="row"><button class="sec" id="btnPrint"><svg><use href="#i-imprimir"/></svg>Imprimir tarjetas</button><button class="sec" id="btnGrande"><svg><use href="#i-imprimir"/></svg>Imprimir grandes</button><button class="sec" id="btnZip"><svg><use href="#i-bajar"/></svg>Descargar QR del curso</button></div></div>
+            <p class="note">Cada lado de la tarjeta tiene una letra (A, B, C, D) para responder cuestionarios. Las grandes ocupan una hoja y se leen desde más lejos.</p>
             <label class="buscar">Buscar en todos los cursos<input id="buscaAlu" type="search" placeholder="Nombre o apellido"></label>
             <p class="note" id="sAlu"></p>
             <ul class="list" id="lstAlu"></ul>

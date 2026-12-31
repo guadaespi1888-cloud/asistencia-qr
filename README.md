@@ -42,6 +42,17 @@ El orden no importa: hasta que hagas el paso 2, la página sigue guardando los p
 
 Abrí la página, escaneá un QR y mirá que aparezca en la hoja `Registros`. Los QR ya impresos siguen sirviendo.
 
+## Cuestionarios con las tarjetas
+
+Cada lado de la tarjeta QR tiene una letra: A arriba, B a la derecha, C abajo y D a la izquierda. El alumno la gira para que **la letra elegida quede arriba**.
+
+1. En **Alumnos**, imprimí las tarjetas. **Imprimir grandes** usa una hoja por alumno y se lee desde más lejos.
+2. En **Escanear → Cuestionario**, poné un título, escribí la pregunta (opcional) y marcá la respuesta correcta.
+3. Tocá **Leer respuestas** y pasá la cámara por el curso. Si un alumno cambia de letra, vale la última.
+4. **Nueva** pasa a otra pregunta. **Terminar** muestra los resultados, que se descargan en Excel, PDF o CSV.
+
+El código no cambió: las tarjetas anteriores siguen sirviendo para la asistencia. Los cuestionarios se guardan **solo en el dispositivo donde se toman** y no entran en la copia de seguridad: descargá los resultados.
+
 ## Hojas de la planilla
 
 - **Alumnos**, **Registros**, **Hoy** y **Mes**: las de siempre. `Registros` contiene a quienes vinieron (presentes y tarde).

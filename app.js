@@ -39,7 +39,7 @@ let ft;function flash(m,err){const f=$('flash');f.textContent=m;f.className='fla
    alumnos: [{id,colegio,grado,nombre,desde}]      R[fecha][id]: registro de asistencia
    C['fecha|colegio|grado']: hora de cierre         cola: cambios que todavía no llegaron a la planilla */
 const cfg={url:LS.get('url',DEFAULT_URL)||DEFAULT_URL,pin:LS.get('pin','')};
-const ui={v:'inicio',esc:LS.get('esc',''),gra:LS.get('gra',''),fecha:hoyStr(),mes:hoyStr().slice(0,7),h:'stats',alu:'',anio:hoyStr().slice(0,4),modo:'auto'};
+const ui={v:'inicio',esc:LS.get('esc',''),gra:LS.get('gra',''),fecha:hoyStr(),mes:hoyStr().slice(0,7),h:'stats',alu:'',anio:hoyStr().slice(0,4),modo:'auto',tarea:'asistencia',lee:false};
 let hoy=ui.fecha;
 let alumnos=LS.get('alumnos',[]),cursosExtra=LS.get('cursos',[]),bajas=[];
 let rol=LS.get('rol','admin'),legado=LS.get('legado',false);
@@ -338,7 +338,7 @@ async function startCam(){
   if(innerWidth<=860)$('cam').scrollIntoView({block:'start'});     // en el celular, cámara y resultado quedan a la vista
   navigator.wakeLock?.request('screen').then(w=>{if(running)wake=w;else w.release()}).catch(()=>{});
 }
-function stopCam(){running=false;luz=false;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;wake?.release().catch(()=>{});wake=null;$('camMsg').hidden=false;btnCam('Encender cámara');$('zoomBox').hidden=true;$('btnLuz').hidden=true;$('boxes').innerHTML=''}
+function stopCam(){running=false;luz=false;ui.lee=false;if(ui.tarea==='quiz')pintar();stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;wake?.release().catch(()=>{});wake=null;$('camMsg').hidden=false;btnCam('Encender cámara');$('zoomBox').hidden=true;$('btnLuz').hidden=true;$('boxes').innerHTML=''}
 $('btnCam').onclick=()=>running?stopCam():startCam();
 $('zoom').oninput=e=>track?.applyConstraints({advanced:[{zoom:+e.target.value}]}).catch(()=>{});
 let luz=false;$('btnLuz').onclick=()=>{luz=!luz;track?.applyConstraints({advanced:[{torch:luz}]}).catch(()=>{})};
@@ -370,10 +370,110 @@ function dibujar(res){
 async function loop(){
   while(running){
     const t0=performance.now();
+    if(ui.tarea==='quiz'){try{await leerRespuestas()}catch(e){console.error(e)}await new Promise(r=>setTimeout(r,60));continue}
     try{const res=await detectar();if(!running)break;dibujar(res);res.forEach(r=>marcarCodigo(r.v,true))}catch(e){console.error(e)}
     await new Promise(r=>setTimeout(r,Math.max(60,150-(performance.now()-t0))));
   }
 }
+
+/* ---------- cuestionario ----------
+   Cada alumno gira su tarjeta: la letra que queda arriba es su respuesta. Se guarda solo en este dispositivo.
+   quizzes: [{id,titulo,colegio,grado,fecha,abierto,i,preguntas:[{t,ok,r:{idAlumno:letra}}]}] */
+let quizzes=LS.get('quizzes',[]),lector=null;const vistas=new Map();
+const guardarQuiz=()=>{if(!LS.set('quizzes',quizzes))flash('No queda espacio en este dispositivo: borrá cuestionarios viejos',true)};
+const quizDe=()=>quizzes.find(q=>q.abierto&&q.colegio===ui.esc&&q.grado===ui.gra);
+const preg=q=>q.preguntas[q.i];
+/** Letra que está arriba en la imagen, o null si la tarjeta está muy inclinada. p: esquinas del código en su propio sentido. */
+function ladoArriba([si,sd,id,ii]){
+  const ux=(si.x+sd.x-id.x-ii.x)/2,uy=(si.y+sd.y-id.y-ii.y)/2,g=(Math.atan2(ux,-uy)*180/Math.PI+360)%360;   // giro horario de la tarjeta
+  const k=Math.round(g/90),desvio=Math.abs(g-k*90);
+  return desvio>32?null:LETRAS[(4-k%4)%4];
+}
+function prepararLector(){
+  return lector||(lector=(async()=>{
+    if(!window.ZXingWASM)await Informes.script('lib/zxing_reader.js');
+    await ZXingWASM.prepareZXingModule({overrides:{locateFile:f=>new URL('lib/'+f,document.baseURI).href},fireImmediately:true});return true;
+  })().catch(e=>{console.warn('Lector múltiple no disponible',e);return false}));
+}
+async function detectarGiro(){
+  const W=video.videoWidth,H=video.videoHeight;if(!W)return[];
+  if(await prepararLector()){
+    cv.width=W;cv.height=H;cx.drawImage(video,0,0,W,H);
+    return(await ZXingWASM.readBarcodes(cx.getImageData(0,0,W,H),{formats:['QRCode'],tryHarder:true,tryRotate:true,tryInvert:false,maxNumberOfSymbols:80})).filter(r=>r.isValid&&r.text).map(r=>({v:r.text,pts:[r.position.topLeft,r.position.topRight,r.position.bottomRight,r.position.bottomLeft]}));
+  }
+  const d=det;det=null;try{return await detectar()}finally{det=d}          // jsQR también informa el sentido del código
+}
+async function leerRespuestas(){
+  const res=await detectarGiro();if(!running||ui.tarea!=='quiz')return;
+  const q=quizDe(),al=new Set(delGrado().map(a=>a.id)),W=video.videoWidth,H=video.videoHeight,s=[],t0=Date.now();let nuevas=0;
+  for(const r of res){
+    const id=r.v.startsWith(PFX)?r.v.slice(PFX.length):r.v,l=ladoArriba(r.pts),mio=al.has(id),c=r.pts.reduce((o,p)=>({x:o.x+p.x/4,y:o.y+p.y/4}),{x:0,y:0}),t=Math.hypot(r.pts[0].x-r.pts[1].x,r.pts[0].y-r.pts[1].y);
+    s.push(`<polygon points="${r.pts.map(p=>p.x+','+p.y).join(' ')}" fill="${mio&&l?'#0e9a86cc':'none'}" stroke="${mio?l?'#4fe0c6':'#ffd34d':'#ff6a5c'}" stroke-width="${Math.max(3,W/300)}"/>${mio&&l?`<text x="${c.x}" y="${c.y}" fill="#fff" stroke="none" font-weight="800" font-size="${t*.8}" text-anchor="middle" dominant-baseline="central">${l}</text>`:''}`);
+    if(!mio||!l||!q||!ui.lee)continue;
+    const v=vistas.get(id);vistas.set(id,{l,t:t0});
+    if(v?.l===l&&t0-v.t<3000&&preg(q).r[id]!==l){preg(q).r[id]=l;nuevas++}    // dos lecturas iguales: evita anotar mientras la está girando
+  }
+  const b=$('boxes');b.setAttribute('viewBox',`0 0 ${W} ${H}`);b.setAttribute('preserveAspectRatio','xMidYMid slice');b.innerHTML=s.join('');
+  if(nuevas){guardarQuiz();beep('ok');pintar()}
+}
+const opLetra=v=>['–',...LETRAS].map((l,i)=>`<option value="${i?l:''}"${(v||'')===(i?l:'')?' selected':''}>${l}</option>`).join('');
+function puntaje(q){const c=q.preguntas.filter(p=>p.ok);return id=>({b:c.filter(p=>p.r[id]===p.ok).length,t:c.length})}
+/** Los alumnos actuales del curso más los que respondieron y ya no están. */
+function alumnosQuiz(q){const m=new Map(delCurso(q.colegio,q.grado).map(a=>[a.id,a]));q.preguntas.forEach(p=>Object.keys(p.r).forEach(id=>{if(!m.has(id))m.set(id,alumno(id)||[...bajas].find(b=>b.id===id)||{id,nombre:'(alumno quitado)'})}));return[...m.values()].sort((a,b)=>cmp(a.nombre,b.nombre))}
+function pQuiz(){
+  const el=$('quiz'),q=quizDe(),al=delGrado(),foco=document.activeElement;
+  $('hudT').textContent=al.length;$('hudN').textContent=q?al.filter(a=>preg(q).r[a.id]).length:0;
+  if(el.contains(foco)&&(foco.matches('input')||foco.matches('select')))return;                    // no interrumpir a quien está escribiendo
+  if(!al.length){html(el,vacio());return}
+  if(!q){
+    const l=quizzes.filter(x=>x.colegio===ui.esc&&x.grado===ui.gra);
+    html(el,`<div class="card"><h2>Nuevo cuestionario</h2><form id="fQuiz"><label>Título<input id="qTit" maxlength="80" placeholder="Repaso de fracciones" required></label><button>Empezar con ${esc(ui.gra)}</button></form><p class="note">Hacés la pregunta y cada alumno levanta su tarjeta con la letra elegida hacia arriba. Al pasar la cámara por el curso se anotan todas.</p></div>
+    ${l.length?`<div class="card"><h2>Cuestionarios de ${esc(ui.gra)}</h2><ul class="list">${l.map(x=>`<li><span>${esc(x.titulo)}<small>${fCorta(x.fecha)} · ${plural(x.preguntas.length,'pregunta','preguntas')}</small></span><span class="acciones"><button class="sec chico" data-q="ver" data-id="${esc(x.id)}">Resultados</button><button class="sec chico" data-q="abrir" data-id="${esc(x.id)}">Continuar</button><button class="peligro chico" data-q="borrar" data-id="${esc(x.id)}">Eliminar</button></span></li>`).join('')}</ul></div>`:''}`);return;
+  }
+  const p=preg(q),n=Object.fromEntries(LETRAS.map(l=>[l,al.filter(a=>p.r[a.id]===l).length])),max=Math.max(1,...Object.values(n)),faltan=al.filter(a=>!p.r[a.id]).length,ult=q.i===q.preguntas.length-1;
+  html(el,`<div class="card"><div class="row nav"><button class="sec chico" data-q="ant" data-k="ant" ${q.i?'':'disabled'}>Anterior</button><h2>Pregunta ${q.i+1} de ${q.preguntas.length}</h2><button class="chico" data-q="sig" data-k="sig">${ult?'Nueva':'Siguiente'}</button></div>
+    <button class="grande${ui.lee?' sec':''}" data-q="leer" data-k="leer" style="width:100%;margin-bottom:12px">${ui.lee?'Pausar la lectura':'Leer respuestas'}</button>
+    <label>Pregunta (opcional)<input data-q="texto" maxlength="200" value="${esc(p.t)}" placeholder="¿Cuánto es 1/2 + 1/4?"></label>
+    <div style="margin-top:12px"><span class="note">Respuesta correcta</span><div class="letras" role="group" aria-label="Respuesta correcta">${LETRAS.map(l=>`<button data-q="ok" data-l="${l}" data-k="ok${l}" aria-pressed="${p.ok===l}">${l}</button>`).join('')}<button data-q="ok" data-l="" data-k="ok" aria-pressed="${!p.ok}">Sin</button></div></div>
+    <div class="barras">${LETRAS.map(l=>`<div class="${p.ok===l?'bien':''}"><span>${l}${p.ok===l?' ✓':''}</span><i style="width:${n[l]/max*100}%"></i><span>${n[l]}</span></div>`).join('')}</div>
+    <p class="note">${faltan?plural(faltan,'alumno todavía no respondió','alumnos todavía no respondieron'):'Respondieron todos.'}</p>
+    <div class="row" style="margin-top:12px"><button class="sec chico" data-q="vaciar">Borrar respuestas</button><button class="sec chico" data-q="ver" data-id="${esc(q.id)}">Resultados</button><button class="sec chico" data-q="fin">Terminar</button></div></div>
+  <div class="card"><h2>${esc(q.titulo)}</h2><ul class="list">${al.map(a=>{const r=p.r[a.id];return`<li><span>${esc(a.nombre)}${r&&p.ok?`<small>${r===p.ok?'Correcta':'Incorrecta'}</small>`:''}</span><select data-q="mano" data-id="${esc(a.id)}" aria-label="Respuesta de ${esc(a.nombre)}">${opLetra(r)}</select></li>`}).join('')}</ul></div>`);
+}
+function informeQuiz(q){
+  const[curso,div]=partes(q.grado),pts=puntaje(q),con=q.preguntas.some(p=>p.ok);
+  return{titulo:q.titulo,datos:[['Establecimiento',q.colegio],['Curso',curso],['División',div||'–'],['Fecha',fCorta(q.fecha)]],
+    cols:['Nombre y apellido',...q.preguntas.map((_,i)=>'P'+(i+1)),...(con?['Correctas','%']:[])],
+    filas:[...(con?[['Respuesta correcta',...q.preguntas.map(p=>p.ok||'–'),'','']]:[]),...alumnosQuiz(q).map(a=>{const s=pts(a.id);return[a.nombre,...q.preguntas.map(p=>p.r[a.id]||'–'),...(con?[s.b,pct(s.b,s.t)]:[])]})],
+    pie:q.preguntas.map((p,i)=>p.t?`P${i+1}: ${p.t}`:'').filter(Boolean).join('  |  '),archivo:`Cuestionario ${q.titulo} ${q.grado} ${q.fecha}`,horizontal:q.preguntas.length>8,sinColor:true};
+}
+function verQuiz(q){
+  const i=informeQuiz(q);
+  ventana(`<form method="dialog"><h2>${esc(q.titulo)}</h2><p class="note">${esc(q.grado)} · ${fCorta(q.fecha)}</p><div class="scroll" style="max-height:52vh"><table class="planilla"><tr>${i.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${i.filas.map((f,n)=>`<tr>${f.map((c,k)=>{const ok=k&&k<=q.preguntas.length&&q.preguntas[k-1].ok,al=ok&&i.filas[n][0]!=='Respuesta correcta'&&c!=='–';return`<td>${al?`<b class="${c===ok?'Presente':'Ausente'}">${esc(c)}</b>`:esc(typeof c==='number'?String(c).replace('.',','):c)}</td>`}).join('')}</tr>`).join('')}</table></div><div class="row"><button type="button" class="sec chico" data-inf="xlsx">Excel</button><button type="button" class="sec chico" data-inf="pdf">PDF</button><button type="button" class="sec chico" data-inf="csv">CSV</button><button class="chico" value="no">Listo</button></div></form>`);
+  dlg.querySelectorAll('[data-inf]').forEach(b=>b.onclick=()=>conBoton(b,()=>Informes[b.dataset.inf](i)));
+}
+$('tareas').onclick=e=>{const b=e.target.closest('[data-tarea]');if(!b)return;ui.tarea=b.dataset.tarea;vistas.clear();$('boxes').innerHTML='';if(ui.tarea==='quiz')prepararLector();pintar()};
+$('quiz').addEventListener('submit',e=>{e.preventDefault();const titulo=$('qTit').value.trim();if(!titulo)return;$('qTit').blur();
+  quizzes.unshift({id:Date.now().toString(36),titulo,colegio:ui.esc,grado:ui.gra,fecha:hoy,abierto:true,i:0,preguntas:[{t:'',ok:'',r:{}}]});guardarQuiz();pintar()});
+$('quiz').addEventListener('change',e=>{const d=e.target.dataset,q=quizDe();if(!q)return;
+  if(d.q==='texto')preg(q).t=e.target.value.trim();
+  if(d.q==='mano'){if(e.target.value)preg(q).r[d.id]=e.target.value;else delete preg(q).r[d.id];e.target.blur()}
+  guardarQuiz();setTimeout(pintar,250)});
+$('quiz').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-q]');if(!b)return;const d=b.dataset,q=quizDe(),x=quizzes.find(z=>z.id===d.id);vistas.clear();
+  if(d.q==='ver')return verQuiz(x);
+  if(d.q==='leer'){ui.lee=!ui.lee;pintar();if(ui.lee&&!running)startCam();return}
+  if(['ant','sig','fin','abrir'].includes(d.q))ui.lee=false;       // las tarjetas que siguen levantadas no cuentan para otra pregunta
+  if(d.q==='abrir'){quizzes.forEach(z=>{if(z.colegio===x.colegio&&z.grado===x.grado)z.abierto=z===x})}
+  else if(d.q==='borrar'){if(!await confirmar('Eliminar cuestionario',`Se borran "${x.titulo}" y sus respuestas de este dispositivo.`,'Eliminar',true))return;quizzes=quizzes.filter(z=>z!==x)}
+  else if(!q)return;
+  else if(d.q==='ant')q.i=Math.max(0,q.i-1);
+  else if(d.q==='sig'){if(q.i===q.preguntas.length-1)q.preguntas.push({t:'',ok:'',r:{}});q.i++}
+  else if(d.q==='ok')preg(q).ok=d.l;
+  else if(d.q==='vaciar'){if(Object.keys(preg(q).r).length&&!await confirmar('Borrar respuestas',`Se borran las respuestas de la pregunta ${q.i+1}.`,'Borrar',true))return;preg(q).r={}}
+  else if(d.q==='fin'){q.abierto=false;while(q.preguntas.length>1&&(p=>!p.t&&!p.ok&&!Object.keys(p.r).length)(q.preguntas.at(-1)))q.preguntas.pop();q.i=Math.min(q.i,q.preguntas.length-1);guardarQuiz();pintar();return verQuiz(q)}
+  guardarQuiz();pintar();
+});
 
 /* ---------- gráficos ---------- */
 const chip=e=>`<span class="chip ${e}">${ico(e)}${e}</span>`;
@@ -450,6 +550,9 @@ function pInicio(){
   </div></div>`);
 }
 function pEscanear(){
+  const qz=ui.tarea==='quiz';document.body.classList.toggle('quiz',qz);
+  document.querySelectorAll('[data-tarea]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tarea===ui.tarea));
+  $('hudQ').textContent=qz?'respondieron':'presentes';if(qz)return pQuiz();
   const n=cuenta(ui.esc,ui.gra,ui.fecha);$('hudN').textContent=n.vino;$('hudT').textContent=n.total;
   document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modo===ui.modo));
   const l=limite({colegio:ui.esc,grado:ui.gra});
@@ -484,16 +587,29 @@ $('accHoy').onclick=async e=>{
   flash(abrir?'Día reabierto: ya podés corregir':'Día cerrado y guardado');
 };
 
-function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
-const tarjeta=a=>`<div class="qr">${qrSvg(PFX+a.id)}<div>${esc(a.nombre)}</div><small>${esc(a.grado)} · ${esc(a.colegio)}</small></div>`;
+/* La tarjeta: el mismo código QR de siempre, con una letra en cada lado. La que queda arriba es la respuesta.
+   Medidas en módulos (cuadraditos) del código; b es el borde que ocupan el margen blanco y la letra. */
+const LETRAS=['A','B','C','D'];
+function tarjetaQr(a){
+  const q=qrcode(0,'M');q.addData(PFX+a.id);q.make();const n=q.getModuleCount(),b=n*.14,T=n+2*b,m=[];
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))m.push([j+b,i+b]);
+  return{m,T,b,letras:LETRAS.map((l,k)=>({l,g:k*90}))};      // A arriba, B derecha, C abajo, D izquierda
+}
+function qrSvg(a){
+  const{m,T,b,letras}=tarjetaQr(a);
+  return `<svg class="marco" viewBox="0 0 ${T} ${T}" shape-rendering="crispEdges"><path d="${m.map(([x,y])=>`M${x.toFixed(2)} ${y.toFixed(2)}h1v1h-1z`).join('')}"/>${letras.map(({l,g})=>`<text x="${T/2}" y="${(b*.66).toFixed(2)}" font-size="${(b*.74).toFixed(2)}" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" transform="rotate(${g} ${T/2} ${T/2})">${l}</text>`).join('')}</svg>`;
+}
+const tarjeta=a=>`<div class="qr">${qrSvg(a)}<div>${esc(a.nombre)}</div><small>${esc(a.grado)} · ${esc(a.colegio)}</small></div>`;
 async function qrPng(a){
-  const q=qrcode(0,'M');q.addData(PFX+a.id);q.make();const n=q.getModuleCount(),m=16,W=(n+8)*m,H=W+110,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+4)*m,(i+4)*m,m,m);
-  x.textAlign='center';x.font='bold 32px system-ui,sans-serif';x.fillText(a.nombre,W/2,W+10,W-30);x.font='24px system-ui,sans-serif';x.fillText(a.grado+' · '+a.colegio,W/2,W+52,W-30);
+  const{m,T,b,letras}=tarjetaQr(a),e=24,W=Math.round(T*e),H=W+110,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),o=Math.round(b*e);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';m.forEach(([i,j])=>x.fillRect(o+Math.round(i-b)*e,o+Math.round(j-b)*e,e,e));
+  x.textAlign='center';x.font=`bold ${Math.round(b*.74*e)}px Arial,sans-serif`;
+  letras.forEach(({l,g})=>{x.save();x.translate(W/2,W/2);x.rotate(g*Math.PI/180);x.fillText(l,0,-W/2+b*.66*e);x.restore()});
+  x.font='bold 36px system-ui,sans-serif';x.fillText(a.nombre,W/2,W+36,W-30);x.font='26px system-ui,sans-serif';x.fillText(a.grado+' · '+a.colegio,W/2,W+78,W-30);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 const archivoQr=a=>Informes.limpio('QR_'+a.grado+'_'+a.nombre+'_'+a.id.slice(0,4))+'.png';
-function imprimir(l){$('printArea').innerHTML=l.map(tarjeta).join('');print()}
+function imprimir(l,grandes){const p=$('printArea');p.className=grandes?'grandes':'';p.innerHTML=l.map(tarjeta).join('');print()}
 function pAlumnos(){
   const q=norm($('buscaAlu').value.trim()),l=q?alumnos.filter(a=>norm(a.nombre).includes(q)).sort((a,b)=>cmp(a.nombre,b.nombre)).slice(0,100):delGrado();
   $('sAlu').textContent=q?plural(l.length,'resultado','resultados')+' en todos los cursos':ui.gra?`${ui.gra} · ${ui.esc}: ${plural(l.length,'alumno','alumnos')}`:'';
@@ -553,9 +669,10 @@ $('lstCur').onclick=async e=>{
   if(cola.length)await enviar();if(cola.length)return flash('Esperá a que se guarde lo pendiente antes de cambiar un curso',true);
   conBoton(b,async()=>{const n=await api('renombrarCurso',{colegio,grado,nuevoColegio:r.e.trim(),nuevoGrado:[r.c.trim(),r.d.trim()].filter(Boolean).join(' ')});
     const t=LS.get('tarde',{});if(t[colegio+'|'+grado]){t[n.colegio+'|'+n.grado]=t[colegio+'|'+grado];LS.set('tarde',t)}
+    quizzes.forEach(q=>{if(q.colegio===colegio&&q.grado===grado){q.colegio=n.colegio;q.grado=n.grado}});guardarQuiz();
     ui.esc=n.colegio;ui.gra=n.grado;R={};C={};anios.clear();cursosExtra=[...cursosExtra,n];await cargar();flash('Curso actualizado')});
 };
-$('btnPrint').onclick=()=>{const l=delGrado();if(!l.length)return flash('No hay alumnos en este curso',true);imprimir(l)};
+$('btnPrint').onclick=$('btnGrande').onclick=e=>{const l=delGrado();if(!l.length)return flash('No hay alumnos en este curso',true);imprimir(l,e.currentTarget.id==='btnGrande')};
 $('btnZip').onclick=e=>{const l=delGrado();if(!l.length)return flash('No hay alumnos en este curso',true);
   conBoton(e.currentTarget,async()=>{const a=[];for(const x of l)a.push({nombre:archivoQr(x),datos:new Uint8Array(await(await qrPng(x)).arrayBuffer())});Informes.bajar(new Blob(Informes.zip(a),{type:'application/zip'}),Informes.limpio('QR_'+ui.gra+'_'+ui.esc)+'.zip')})};
 
@@ -668,7 +785,7 @@ $('archRest').onchange=async e=>{
 };
 $('btnSalir').onclick=async()=>{
   if(cola.length)await enviar();
-  if(!await confirmar('Cerrar sesión',cola.length?`ATENCIÓN: hay ${plural(cola.length,'cambio','cambios')} sin enviar a la planilla. Si cerrás sesión ahora se pierden.`:'Se borran de este dispositivo el PIN y los datos de los alumnos.',cola.length?'Perder cambios y salir':'Cerrar sesión',true))return;
+  if(!await confirmar('Cerrar sesión',cola.length?`ATENCIÓN: hay ${plural(cola.length,'cambio','cambios')} sin enviar a la planilla. Si cerrás sesión ahora se pierden, igual que los cuestionarios guardados acá.`:'Se borran de este dispositivo el PIN, los datos de los alumnos'+(quizzes.length?` y ${plural(quizzes.length,'cuestionario','cuestionarios')} con sus respuestas, que solo están acá.`:'.'),cola.length?'Perder cambios y salir':'Cerrar sesión',true))return;
   stopCam();clearTimeout(gt);cfg.pin='';await db.clear();Object.keys(localStorage).filter(k=>k.startsWith('aq-')).forEach(k=>localStorage.removeItem(k));location.hash='';location.reload();
 };
 
@@ -697,7 +814,7 @@ function ir(v){
   if(v!=='escanear')stopCam();
   history.replaceState(null,'','#'+v);scrollTo(0,0);pintar();if(v==='inicio')cargarAnio(ui.fecha.slice(0,4));
 }
-function cambiarCurso(e,g){ui.esc=e;ui.gra=g;$('buscaHoy').value='';pintarBarra();pintar();if(ui.v==='inicio')cargarAnio(ui.fecha.slice(0,4))}
+function cambiarCurso(e,g){vistas.clear();ui.lee=false;ui.esc=e;ui.gra=g;$('buscaHoy').value='';pintarBarra();pintar();if(ui.v==='inicio')cargarAnio(ui.fecha.slice(0,4))}
 function fijarFecha(f){f=!f||f>hoy?hoy:f;const m=ui.fecha.slice(0,7);ui.fecha=f;$('fecha').value=$('hFecha').value=f;pintar();if(f.slice(0,7)!==m)cargar(true)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-v],[data-ir],[data-ver],[data-curso]');if(!b)return;const d=b.dataset;

@@ -1,7 +1,7 @@
 /* Guarda los archivos de la aplicación para que abra sin Internet.
    Con conexión siempre se usa la versión publicada más reciente. Acá no se guardan datos de alumnos. */
-const CACHE='asistencia-qr-v2';
-const ARCHIVOS=['./','index.html','estilos.css','app.js','informes.js','manifest.webmanifest','lib/qrcode.js','lib/jsQR.js','lib/jspdf.umd.min.js','lib/jspdf.plugin.autotable.min.js',
+const CACHE='asistencia-qr-v3';
+const ARCHIVOS=['./','index.html','estilos.css','app.js','informes.js','manifest.webmanifest','lib/qrcode.js','lib/jsQR.js','lib/zxing_reader.js','lib/zxing_reader.wasm','lib/jspdf.umd.min.js','lib/jspdf.plugin.autotable.min.js',
   'fuentes/red-hat-text-latin-wght-normal.woff2','fuentes/red-hat-display-latin-wght-normal.woff2','iconos/icono-192.png','iconos/icono-512.png','iconos/icono-apple-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARCHIVOS.map(a=>new Request(a,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('asistencia-qr-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
