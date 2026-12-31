@@ -6,18 +6,21 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#3b4fd8">
+<meta name="theme-color" content="#142b3b">
 <title>Asistencia con QR</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="iconos/icono-192.png">
 <link rel="apple-touch-icon" href="iconos/icono-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Asistencia">
+<link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body class="sinpin">
 
 <svg hidden>
+  <symbol id="i-cuest" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14.500 3v5H19M9.500 13l1.500 1.500 3-3M9.500 18h5"/></symbol>
+  <symbol id="i-ir" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18v2h2M18.5 18.5H20V20h-1.500z"/></symbol>
   <symbol id="i-lista" viewBox="0 0 24 24"><path d="m4 6 1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8"/></symbol>
@@ -34,10 +37,14 @@
   <symbol id="i-Ausente" viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></symbol>
 </svg>
 
+<div class="fondo" aria-hidden="true"><div class="halo"></div><div class="halo b"></div>
+  <svg class="red" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"><path id="r1" d="M-20 210H180l60 60V520l50 50H60M1460 640H1250l-60-60V330l50-50h220M-20 760H240l70 70H620M1460 120H1090L1030 60V-20"/><path class="pulso" pathLength="1000" d="M-20 210H180l60 60V520l50 50H60"/><path class="pulso b" pathLength="1000" d="M1460 640H1250l-60-60V330l50-50h220"/><path d="M60 565a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM620 825a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+  <span class="fig f1"></span><span class="fig f2"></span><span class="fig f3"></span><i class="pt" style="left:8%;top:30%;animation-delay:-0s"></i><i class="pt" style="left:17%;top:82%;animation-delay:-3s"></i><i class="pt" style="left:29%;top:14%;animation-delay:-6s"></i><i class="pt" style="left:38%;top:70%;animation-delay:-9s"></i><i class="pt" style="left:52%;top:90%;animation-delay:-12s"></i><i class="pt" style="left:61%;top:24%;animation-delay:-15s"></i><i class="pt" style="left:72%;top:58%;animation-delay:-18s"></i><i class="pt" style="left:83%;top:12%;animation-delay:-21s"></i><i class="pt" style="left:90%;top:76%;animation-delay:-24s"></i><i class="pt" style="left:95%;top:44%;animation-delay:-27s"></i></div>
+
 <!-- ============ ACCESO ============ -->
 <div id="acceso">
   <form id="fCfg" class="card">
-    <img src="iconos/icono-192.png" alt="" width="72" height="72">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gLogoA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142B3B"/><stop offset=".5" stop-color="#193B56"/><stop offset="1" stop-color="#3563EB"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#gLogoA)"/><g class="ojo"><rect x="10.25" y="10.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="13" y="13" width="4" height="4" rx="1.200" fill="#fff"/></g><g class="ojo"><rect x="28.25" y="10.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="31" y="13" width="4" height="4" rx="1.200" fill="#fff"/></g><g class="ojo"><rect x="10.25" y="28.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="13" y="31" width="4" height="4" rx="1.200" fill="#fff"/></g><path class="tilde" d="m27 33 4.500 4.500L40 28.500"/></svg>
     <h1>Asistencia con QR</h1>
     <p class="note">Ingresá el PIN de tu escuela para empezar. Se guarda solo en este dispositivo.</p>
     <label>PIN<input id="cfgPin" type="password" autocomplete="current-password" required></label>
@@ -53,22 +60,24 @@
 <!-- ============ APLICACIÓN ============ -->
 <div id="app">
   <header>
-    <div class="marca"><img src="iconos/icono-192.png" alt="" width="34" height="34"><b>Asistencia con QR</b></div>
+    <div class="marca"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gLogoB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142B3B"/><stop offset=".5" stop-color="#193B56"/><stop offset="1" stop-color="#3563EB"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#gLogoB)"/><g class="ojo"><rect x="10.25" y="10.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="13" y="13" width="4" height="4" rx="1.200" fill="#fff"/></g><g class="ojo"><rect x="28.25" y="10.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="31" y="13" width="4" height="4" rx="1.200" fill="#fff"/></g><g class="ojo"><rect x="10.25" y="28.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="13" y="31" width="4" height="4" rx="1.200" fill="#fff"/></g><path class="tilde" d="m27 33 4.500 4.500L40 28.500"/></svg><b>Asistencia <span>con QR</span></b></div>
     <div class="bar">
       <label>Colegio<select id="selEsc"></select></label>
       <label>Curso y división<select id="selGra"></select></label>
       <label>Fecha<input type="date" id="fecha"></label>
     </div>
     <button id="net" class="net" title="Sincronizar ahora">Sin conectar</button>
+    <a class="aCuest" href="cuestionarios.html"><svg><use href="#i-cuest"/></svg>Cuestionarios</a>
   </header>
 
-  <nav aria-label="Secciones">
+  <nav aria-label="Secciones"><span class="ind" id="ind"></span><div class="marcaNav"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gLogoC" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142B3B"/><stop offset=".5" stop-color="#193B56"/><stop offset="1" stop-color="#3563EB"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#gLogoC)"/><g class="ojo"><rect x="10.25" y="10.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="13" y="13" width="4" height="4" rx="1.200" fill="#fff"/></g><g class="ojo"><rect x="28.25" y="10.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="31" y="13" width="4" height="4" rx="1.200" fill="#fff"/></g><g class="ojo"><rect x="10.25" y="28.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="13" y="31" width="4" height="4" rx="1.200" fill="#fff"/></g><path class="tilde" d="m27 33 4.500 4.500L40 28.500"/></svg><b>Asistencia <span>con QR</span></b></div>
     <button class="tab" data-v="inicio"><svg><use href="#i-inicio"/></svg><span>Inicio</span></button>
     <button class="tab" data-v="escanear"><svg><use href="#i-qr"/></svg><span>Escanear</span></button>
     <button class="tab" data-v="asistencia"><svg><use href="#i-lista"/></svg><span>Asistencia</span></button>
     <button class="tab" data-v="alumnos"><svg><use href="#i-alumnos"/></svg><span>Alumnos</span></button>
     <button class="tab" data-v="historial"><svg><use href="#i-historial"/></svg><span>Historial</span></button>
     <button class="tab" data-v="ajustes"><svg><use href="#i-ajustes"/></svg><span>Ajustes</span></button>
+    <a class="tab otra" href="cuestionarios.html"><svg><use href="#i-cuest"/></svg><span>Cuestionarios</span><svg class="ir"><use href="#i-ir"/></svg></a>
   </nav>
 
   <main>
@@ -88,6 +97,7 @@
           <div class="cam" id="cam">
             <video id="video" playsinline muted></video>
             <svg id="boxes"></svg>
+            <div class="linea"></div>
             <div class="msg" id="camMsg">Tocá "Encender cámara" y apuntá a los QR de los alumnos.<br>Puede leer varios QR a la vez.</div>
             <div class="hud"><div class="count"><span id="hudN">0</span>/<span id="hudT">0</span><small id="hudQ">presentes</small></div></div>
           </div>
@@ -236,5 +246,6 @@
 <script src="lib/jsQR.js"></script>
 <script src="informes.js"></script>
 <script src="app.js"></script>
+<script src="visual.js"></script>
 </body>
 </html>

@@ -1,0 +1,169 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#142b3b">
+<title>Cuestionarios con QR</title>
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="cuestionarios.css">
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-clase" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM12 16v4M8 20h8"/></symbol>
+  <symbol id="i-graf" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="m4 6 1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-basura" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-sube" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-baja" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+  <symbol id="i-guardar" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-alumnos" viewBox="0 0 24 24"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c.4-3.800 3-6 6.500-6s6.100 2.200 6.500 6M16 4.500a3.200 3.200 0 0 1 0 6.200M18 14.500c2 .8 3.200 2.700 3.500 5.500"/></symbol>
+  <symbol id="i-camara" viewBox="0 0 24 24"><path d="M3 8h4l1.500-3h7L17 8h4v11H3zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z"/></symbol>
+  <symbol id="i-girar" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.700-5.600L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.700 5.600L4 15M4 20v-5h5"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></symbol>
+  <symbol id="i-sig" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-dado" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h.01M15 15h.01M12 12h.01"/></symbol>
+  <symbol id="i-fin" viewBox="0 0 24 24"><path d="M6 21V4h12l-2.500 4L18 12H6"/></symbol>
+  <symbol id="i-pantalla" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M4 20h16"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 4 2.500 20h19zM12 10v4.500M12 17.300v.01"/></symbol>
+  <symbol id="i-carga" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+  <symbol id="i-hoja" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14.500 3v5H19M9.500 13l1.500 1.500 3-3M9.500 18h5"/></symbol>
+  <symbol id="i-meta" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 12h.01"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM20 14v2M17.500 20H20v-1.500M14 20h.01"/></symbol>
+</svg>
+
+<div class="fondo" aria-hidden="true"><div class="halo"></div><div class="halo b"></div>
+  <svg class="red" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"><path id="r1" d="M-20 210H180l60 60V520l50 50H60M1460 640H1250l-60-60V330l50-50h220M-20 760H240l70 70H620M1460 120H1090L1030 60V-20"/><path class="pulso" pathLength="1000" d="M-20 210H180l60 60V520l50 50H60"/><path class="pulso b" pathLength="1000" d="M1460 640H1250l-60-60V330l50-50h220"/><path d="M60 565a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM620 825a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+  <span class="fig f1"></span><span class="fig f2"></span><span class="fig f3"></span><i class="pt" style="left:8%;top:30%;animation-delay:-0s"></i><i class="pt" style="left:17%;top:82%;animation-delay:-3s"></i><i class="pt" style="left:29%;top:14%;animation-delay:-6s"></i><i class="pt" style="left:38%;top:70%;animation-delay:-9s"></i><i class="pt" style="left:52%;top:90%;animation-delay:-12s"></i><i class="pt" style="left:61%;top:24%;animation-delay:-15s"></i><i class="pt" style="left:72%;top:58%;animation-delay:-18s"></i><i class="pt" style="left:83%;top:12%;animation-delay:-21s"></i><i class="pt" style="left:90%;top:76%;animation-delay:-24s"></i><i class="pt" style="left:95%;top:44%;animation-delay:-27s"></i></div>
+
+<header class="cabeza">
+  <div class="marca"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gLogo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142B3B"/><stop offset=".5" stop-color="#193B56"/><stop offset="1" stop-color="#3563EB"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#gLogo)"/><g class="ojo"><rect x="10.25" y="10.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="13" y="13" width="4" height="4" rx="1.200" fill="#fff"/></g><g class="ojo"><rect x="28.25" y="10.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="31" y="13" width="4" height="4" rx="1.200" fill="#fff"/></g><g class="ojo"><rect x="10.25" y="28.25" width="9.5" height="9.5" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="13" y="31" width="4" height="4" rx="1.200" fill="#fff"/></g><path class="tilde" d="m27 33 4.500 4.500L40 28.500"/></svg><b>Cuestionarios <span>con QR</span></b></div>
+  <nav id="tabs" aria-label="Secciones"><span class="ind" id="ind"></span>
+    <button data-v="preparar"><svg><use href="#i-lapiz"/></svg>Preparar</button>
+    <button data-v="jugar"><svg><use href="#i-clase"/></svg>En clase<i class="vivo" id="vivo" hidden title="Hay una actividad en curso"></i></button>
+    <button data-v="resultados"><svg><use href="#i-graf"/></svg>Resultados</button>
+  </nav>
+  <a href="index.html" class="asis"><svg><use href="#i-lista"/></svg><span><span class="largo">Ir a </span>Asistencia</span></a>
+</header>
+
+<main>
+  <div id="aviso"></div>
+
+  <!-- ============ PREPARAR ============ -->
+  <section class="view" id="v-preparar">
+    <div class="cols">
+      <form id="fQuiz" class="editor">
+        <div class="card titulo" id="hero">
+          <label for="qTit">Título del cuestionario</label>
+          <input id="qTit" maxlength="80" placeholder="Por ejemplo: Repaso de ciencias" required>
+          <p class="note"><b id="qCant"></b> <span id="qEstado"></span></p>
+          <svg class="ilu" viewBox="0 0 300 198" aria-hidden="true"><path d="M92 74c40-44 70-34 96-6M88 128c30 34 62 30 92 8" fill="none" stroke="#16B8A6" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/><g class="fl b"><rect x="138" y="44" width="150" height="102" rx="12" fill="#193B56"/><rect x="145" y="51" width="136" height="88" rx="7" fill="#F3F6FA"/><rect x="156" y="62" width="56" height="7" rx="3.500" fill="#193B56"/><rect x="156" y="75" width="36" height="5" rx="2.500" fill="#B8C6D6"/><g><rect x="158" y="108" width="14" height="22" rx="4" fill="#3563EB"/><rect x="178" y="94" width="14" height="36" rx="4" fill="#EA7B32"/><rect x="198" y="114" width="14" height="16" rx="4" fill="#16A58A"/><rect x="218" y="102" width="14" height="28" rx="4" fill="#9452C8"/></g><circle cx="256" cy="80" r="14" fill="none" stroke="#DFE6ED" stroke-width="6"/><path d="M256 66a14 14 0 1 1-13.300 18.300" fill="none" stroke="#16B8A6" stroke-width="6" stroke-linecap="round"/><path d="M124 150h178l-8 12H132z" fill="#DFE6ED"/></g><g class="fl"><g transform="rotate(-9 62 100)"><rect x="14" y="52" width="96" height="96" rx="15" fill="#fff" stroke="#C9D7FC" stroke-width="2"/><rect x="29.5" y="67.5" width="23" height="23" rx="6" fill="none" stroke="#142B3B" stroke-width="5"/><rect x="37" y="75" width="8" height="8" rx="2" fill="#142B3B"/><rect x="71.5" y="67.5" width="23" height="23" rx="6" fill="none" stroke="#142B3B" stroke-width="5"/><rect x="79" y="75" width="8" height="8" rx="2" fill="#142B3B"/><rect x="29.5" y="109.5" width="23" height="23" rx="6" fill="none" stroke="#142B3B" stroke-width="5"/><rect x="37" y="117" width="8" height="8" rx="2" fill="#142B3B"/><path d="M71 109h8v8h-8zM85 109h8v8h-8zM78 122h8v8h-8zM91 126h6v8h-6z" fill="#3563EB"/></g></g><circle cx="118" cy="34" r="5" fill="#4F7CFF"/><circle cx="112" cy="172" r="4" fill="#16B8A6"/><g class="fl b"><circle cx="116" cy="106" r="15" fill="#15966B"/><path d="m109 106 5 5 9-10" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        </div>
+        <div id="preguntas"></div>
+        <button type="button" class="agregar" id="btnMas"><svg><use href="#i-mas"/></svg>Agregar pregunta</button>
+        <div class="acciones">
+          <button type="button" class="sec" id="btnVer"><svg><use href="#i-ojo"/></svg>Vista previa</button>
+          <button class="sec" id="btnGuardar"><svg><use href="#i-guardar"/></svg>Guardar</button>
+          <button type="button" class="solo-movil" id="btnEmpezar2"><svg><use href="#i-play"/></svg>Comenzar</button>
+        </div>
+      </form>
+
+      <aside class="lado">
+        <div class="card clase">
+          <div class="tit t"><svg><use href="#i-alumnos"/></svg><h2>Tu clase</h2></div>
+          <label for="selCurso">¿Con qué curso vas a trabajar?</label>
+          <select id="selCurso"></select>
+          <div class="inscriptos"><b id="cursoN"></b><span id="cursoTxt"></span><svg><use href="#i-alumnos"/></svg></div>
+          <button type="button" id="btnEmpezar" class="grande"><svg><use href="#i-play"/></svg>Comenzar en clase</button>
+          <p class="note" id="empezarTxt"></p>
+        </div>
+        <div class="card">
+          <div class="cab"><div class="tit"><svg><use href="#i-hoja"/></svg><h2>Mis cuestionarios</h2></div></div>
+          <ul class="quizzes" id="lstQuiz"></ul>
+          <button type="button" class="sec" id="btnNuevo"><svg><use href="#i-mas"/></svg>Nuevo cuestionario</button>
+        </div>
+        <div class="card como">
+          <svg class="tarjeta" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="10"/><path d="M28 28h16v16H28zM56 28h16v16H56zM28 56h16v16H28zM56 56h6v6h-6zM66 56h6v6h-6zM61 66h6v6h-6z"/><text class="l0" x="50" y="19">A</text><text class="l1" x="50" y="19" transform="rotate(90 50 50)">B</text><text class="l2" x="50" y="19" transform="rotate(180 50 50)">C</text><text class="l3" x="50" y="19" transform="rotate(270 50 50)">D</text></svg>
+          <div><h3>Cómo responden</h3><p class="note">Cada alumno gira su tarjeta hasta que la letra elegida queda arriba. Las tarjetas se imprimen en Asistencia, sección <a href="index.html#alumnos">Alumnos</a>.</p></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ EN CLASE ============ -->
+  <section class="view" id="v-jugar">
+    <div id="sinSesion" class="card vacio"><svg class="ilu" viewBox="0 0 300 198" aria-hidden="true"><path d="M92 74c40-44 70-34 96-6M88 128c30 34 62 30 92 8" fill="none" stroke="#16B8A6" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/><g class="fl b"><rect x="138" y="44" width="150" height="102" rx="12" fill="#193B56"/><rect x="145" y="51" width="136" height="88" rx="7" fill="#F3F6FA"/><rect x="156" y="62" width="56" height="7" rx="3.500" fill="#193B56"/><rect x="156" y="75" width="36" height="5" rx="2.500" fill="#B8C6D6"/><g><rect x="158" y="108" width="14" height="22" rx="4" fill="#3563EB"/><rect x="178" y="94" width="14" height="36" rx="4" fill="#EA7B32"/><rect x="198" y="114" width="14" height="16" rx="4" fill="#16A58A"/><rect x="218" y="102" width="14" height="28" rx="4" fill="#9452C8"/></g><circle cx="256" cy="80" r="14" fill="none" stroke="#DFE6ED" stroke-width="6"/><path d="M256 66a14 14 0 1 1-13.300 18.300" fill="none" stroke="#16B8A6" stroke-width="6" stroke-linecap="round"/><path d="M124 150h178l-8 12H132z" fill="#DFE6ED"/></g><g class="fl"><g transform="rotate(-9 62 100)"><rect x="14" y="52" width="96" height="96" rx="15" fill="#fff" stroke="#C9D7FC" stroke-width="2"/><rect x="29.5" y="67.5" width="23" height="23" rx="6" fill="none" stroke="#142B3B" stroke-width="5"/><rect x="37" y="75" width="8" height="8" rx="2" fill="#142B3B"/><rect x="71.5" y="67.5" width="23" height="23" rx="6" fill="none" stroke="#142B3B" stroke-width="5"/><rect x="79" y="75" width="8" height="8" rx="2" fill="#142B3B"/><rect x="29.5" y="109.5" width="23" height="23" rx="6" fill="none" stroke="#142B3B" stroke-width="5"/><rect x="37" y="117" width="8" height="8" rx="2" fill="#142B3B"/><path d="M71 109h8v8h-8zM85 109h8v8h-8zM78 122h8v8h-8zM91 126h6v8h-6z" fill="#3563EB"/></g></g><circle cx="118" cy="34" r="5" fill="#4F7CFF"/><circle cx="112" cy="172" r="4" fill="#16B8A6"/><g class="fl b"><circle cx="116" cy="106" r="15" fill="#15966B"/><path d="m109 106 5 5 9-10" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g></svg><h2>No hay ninguna actividad en curso</h2><p class="note">Elegí un cuestionario y un curso para empezar.</p><button data-ir="preparar">Ir a Preparar</button></div>
+    <div id="juego">
+      <div class="escena" id="escena">
+        <div class="lamina">
+          <div class="sobre"><span id="jTit"></span><span class="paso" id="jNum"></span></div>
+          <div class="puntos" id="jPuntos" aria-hidden="true"></div>
+          <h1 id="jTxt"></h1>
+        </div>
+        <div class="opciones" id="jOps"></div>
+        <div class="mandos">
+          <button id="btnRevelar" class="grande"><svg><use href="#i-ojo"/></svg>Mostrar respuesta</button>
+          <button id="btnSig" class="grande"><span></span><svg><use href="#i-sig"/></svg></button>
+          <div class="otros">
+            <button class="sec" id="btnSimular"><svg><use href="#i-dado"/></svg>Simular<span class="largo"> respuestas</span></button>
+            <button class="sec" id="btnPant"><svg><use href="#i-pantalla"/></svg><span class="largo">Modo presentación</span></button>
+            <button class="peligro" id="btnFin"><svg><use href="#i-fin"/></svg>Terminar</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="card lectorQr">
+          <div class="cam" id="cam">
+            <video id="video" playsinline muted></video><svg id="boxes" aria-hidden="true"></svg>
+            <div class="linea"></div>
+            <div class="msg" id="camMsg"></div>
+            <div class="vistas" id="camVistas" hidden></div>
+          </div>
+          <p id="jMsg" class="dice" role="status" aria-live="polite"></p>
+          <div class="ctrls">
+            <button id="btnCam"><svg><use href="#i-camara"/></svg><span>Encender cámara</span></button>
+            <button class="sec" id="btnCara"><svg><use href="#i-girar"/></svg>Cambiar cámara</button>
+            <label id="zoomBox" hidden>Zoom<input type="range" id="zoom"></label>
+          </div>
+        </div>
+        <div class="card sigue" aria-label="Seguimiento de alumnos">
+          <div class="cuentas"><div><b id="nTot"></b><span>alumnos</span></div><div class="si"><b id="nSi"></b><span>respondieron</span></div><div class="falta"><b id="nNo"></b><span>pendientes</span></div></div>
+          <div class="avance" id="jAvance" role="progressbar" aria-label="Alumnos que respondieron" aria-valuemin="0"><i></i></div>
+          <ul id="jAlu" class="quienes"></ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ RESULTADOS ============ -->
+  <section class="view" id="v-resultados">
+    <div class="filtro" id="filtro">
+      <label class="crece">Actividad<select id="selRes"></select></label>
+      <button class="sec" id="btnXls"><svg><use href="#i-bajar"/></svg>Excel</button>
+      <button class="sec" id="btnCsv"><svg><use href="#i-bajar"/></svg>CSV</button>
+      <button class="peligro" id="btnBorrar"><svg><use href="#i-basura"/></svg>Borrar</button>
+    </div>
+    <div id="res"></div>
+    <p class="note pieRes">Los resultados se guardan solo en este dispositivo y se borran al cerrar sesión en Asistencia. Descargalos si querés conservarlos.</p>
+  </section>
+</main>
+
+<div class="telon" id="telon" aria-hidden="true"><svg><use href="#i-carga"/></svg>Preparando la clase</div>
+<dialog id="dlg"></dialog>
+<div class="flash" id="flash" role="status"></div>
+<script src="informes.js"></script>
+<script src="cuestionarios.js"></script>
+</body>
+</html>
